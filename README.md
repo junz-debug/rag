@@ -135,22 +135,42 @@ deepresearch/
 | `bm25_meta` | 索引统计信息（avgdl、chunk 总数等） |
 | `bm25_chunk_stats` | 每个 chunk 的文档长度 |
 
-### 构建数据库
+### 获取预构建数据库
 
-数据库不包含在仓库中（文件过大）。构建方式：
+数据库不包含在仓库中（文件过大）。我们提供了包含 5 万+ 篇 arXiv 论文（Agent 方向）的预构建数据库，托管在 ModelScope 上：
 
-**方式一：从零开始**
+```bash
+pip install modelscope
+```
+
+```python
+from modelscope.hub.file_download import model_file_download
+
+# 下载预构建数据库到 data/ 目录（约 3.5G）
+model_file_download(
+    'junnie1800/deepresearch-rag-db',
+    'agent_papers_qwen3_06b.db',
+    cache_dir='data/'
+)
+```
+
+> 数据库已包含 Qwen3-Embedding-0.6B 向量和 BM25 倒排索引，下载后即可直接使用。
+
+### 从零构建自己的数据库
+
+也可以自行构建数据库：
+
 ```python
 from deepresearch_api import create_rag, add_paper_by_title, build_bm25_index
 
-# 默认使用 Qwen3-Embedding-0.6B（首次运行会自动下载模型）
 rag = create_rag(db_path="data/my_papers.db")
 add_paper_by_title(rag, "ReAct: Synergizing Reasoning and Acting")
 add_paper_by_title(rag, "Chain-of-Thought Prompting")
 build_bm25_index("data/my_papers.db")  # 构建 BM25 索引
 ```
 
-**方式二：从 arXiv 快照批量导入**
+或从 arXiv 快照批量导入：
+
 ```bash
 # 需先下载 arXiv 快照文件到 arxiv/ 目录
 python build_full_arxiv_qwen_db.py
@@ -175,7 +195,7 @@ from deepresearch_api import create_rag, search_papers, web_search, web_fetch, r
 import glob
 
 # 1. 初始化（默认使用 Qwen3-Embedding-0.6B）
-rag = create_rag(db_path="data/my_papers.db")
+rag = create_rag(db_path="data/agent_papers_qwen3_06b.db")
 
 # 2. 本地检索
 local = search_papers(rag, "LLM agent tool use", top_k=5, method="hybrid")
