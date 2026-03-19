@@ -1,0 +1,28 @@
+# 数据目录（数据库、PDF、日志，太大不上传）
+data/
+
+# arXiv 快照数据
+arxiv/
+
+# 运行输出
+output/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# 环境变量 / 密钥
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/
+
+# 临时文件
+*.pdf
+.claude/
