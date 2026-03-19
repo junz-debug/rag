@@ -12,33 +12,19 @@
 
 ## 环境配置
 
-### 基础依赖
+### 安装依赖
 
 ```bash
 # Python >= 3.9
 pip install -r requirements.txt
+pip install -r requirements-bge.txt   # Qwen3 Embedding 模型（默认使用）
 ```
 
-`requirements.txt` 包含：
-- `numpy` — 向量计算
-- `rank-bm25` — BM25 检索
-- `pypdf` — PDF 文本提取
-- `requests` — HTTP 请求
-- `feedparser` — arXiv API 解析
-- `tqdm` — 进度条
-- `watchdog` — 文件监控
-- `ddgs` — DuckDuckGo 搜索（免费回退）
-- `beautifulsoup4` — HTML 解析
+`requirements.txt` 包含核心依赖：`numpy`、`rank-bm25`、`pypdf`、`requests`、`feedparser`、`tqdm`、`watchdog`、`ddgs`、`beautifulsoup4`
 
-### 向量模型（可选）
+`requirements-bge.txt` 包含向量模型依赖：`sentence-transformers`（系统默认使用 Qwen3-Embedding-0.6B，首次运行会自动下载模型）
 
-使用 BGE 或 Qwen3 Embedding 模型时需额外安装：
-
-```bash
-pip install -r requirements-bge.txt   # sentence-transformers
-```
-
-> Hash Embedding 无需额外安装，适合快速测试。
+> 如果只想快速测试，可以跳过 `requirements-bge.txt`，用 `create_rag(embedding_backend="hash")` 使用轻量级 Hash Embedding（不需要下载模型，但检索质量较低）。
 
 ### PDF 高级解析（可选）
 
@@ -157,7 +143,8 @@ deepresearch/
 ```python
 from deepresearch_api import create_rag, add_paper_by_title, build_bm25_index
 
-rag = create_rag(db_path="data/my_papers.db", embedding_backend="hash")
+# 默认使用 Qwen3-Embedding-0.6B（首次运行会自动下载模型）
+rag = create_rag(db_path="data/my_papers.db")
 add_paper_by_title(rag, "ReAct: Synergizing Reasoning and Acting")
 add_paper_by_title(rag, "Chain-of-Thought Prompting")
 build_bm25_index("data/my_papers.db")  # 构建 BM25 索引
@@ -187,8 +174,8 @@ output/
 from deepresearch_api import create_rag, search_papers, web_search, web_fetch, rank_chunks
 import glob
 
-# 1. 初始化
-rag = create_rag(db_path="data/my_papers.db", embedding_backend="hash")
+# 1. 初始化（默认使用 Qwen3-Embedding-0.6B）
+rag = create_rag(db_path="data/my_papers.db")
 
 # 2. 本地检索
 local = search_papers(rag, "LLM agent tool use", top_k=5, method="hybrid")
