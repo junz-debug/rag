@@ -741,11 +741,15 @@ def web_search(
     else:
         raise ValueError(f"不支持的搜索后端: {backend}")
 
+    # 给每条结果添加 position 字段
+    for i, r in enumerate(results):
+        r["position"] = i + 1
+
     # 保存简略结果到 output/brief/
     if save and results:
         _BRIEF_DIR.mkdir(parents=True, exist_ok=True)
-        for i, r in enumerate(results):
-            position = i + 1
+        for r in results:
+            position = r["position"]
             brief = {
                 "query": query,
                 "title": r.get("title", ""),
